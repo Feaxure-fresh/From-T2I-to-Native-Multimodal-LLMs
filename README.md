@@ -56,7 +56,7 @@ Title: From T2I to Native Multimodal LLMs
 
 问题一：本质在学什么？
 
-生成算法本质上在学习一个坐标变换（Coordinate Transformation）或概率密度推移（Push-forward Measure）。设真实图像空间为 $\mathcal X$ ，我们引入一个容易采样的基础空间 $\mathcal Z$，通常服从标准高斯分布 $p_z(z)=\mathcal N(0,I)$ ，生成算法本质学习一个映射函数 $f_\theta:\mathcal Z\to\mathcal X$。
+生成算法本质上在学习一个坐标变换（Coordinate Transformation）或概率密度推移（Push-forward Measure）。设真实图像空间为 $\mathcal X$ ，我们引入一个容易采样的基础空间 $\mathcal Z$ ，通常服从标准高斯分布 $p_z(z)=\mathcal N(0,I)$ ，生成算法本质学习一个映射函数 $f_\theta:\mathcal Z\to\mathcal X$ 。
 
 问题二：训练后的对应关系是什么？
 
@@ -84,20 +84,20 @@ $$
 x=G_\theta(z,c)
 $$
 
-条件 $c$：规定“允许生成什么”。
+条件 $c$ ：规定“允许生成什么”。
 
-起始噪声 $z$：决定“在允许的范围内，具体生成哪一个”。
+起始噪声 $z$ ：决定“在允许的范围内，具体生成哪一个”。
 
 例如条件是“海边奔跑的金毛犬”，条件约束了主体、动作与场景；不同噪声则可能改变狗的外观、位置、视角、光照、海浪形态和画面构图。
 
 最核心的结论是：
 
-> $c$ 决定生成结果需要满足哪些约束，$z$ 决定约束没有确定的剩余自由度。
+> $c$ 决定生成结果需要满足哪些约束， $z$ 决定约束没有确定的剩余自由度。
 
 |输入|主要作用|典型控制内容|
 |---|---|---|
-|条件 $c$|约束生成分布|类别、语义、主体、姿态、空间结构|
-|初始噪声 $z$|选择具体样本|构图、细节、纹理、光照、对象外观|
+|条件 $c$ |约束生成分布|类别、语义、主体、姿态、空间结构|
+|初始噪声 $z$ |选择具体样本|构图、细节、纹理、光照、对象外观|
 
 ### CLIP
 
@@ -124,7 +124,7 @@ $$
 
 对比损失优化：
 
-- 目标： 在主对角线（$S_{i,i}$）上，分布着 $N$ 个正确的（正）样本对。所有非对角线元素（即 $i\ne j$ 的 $S_{i,j}$）则代表 $N^2-N$ 个错误的（负）样本对。
+- 目标： 在主对角线（ $S_{i,i}$ ）上，分布着 $N$ 个正确的（正）样本对。所有非对角线元素（即 $i\ne j$ 的 $S_{i,j}$ ）则代表 $N^2-N$ 个错误的（负）样本对。
 
 - 损失函数： 一个对称的 InfoNCE 损失（交叉熵损失）被同时应用于行（图像到文本的分类）和列（文本到图像的分类）:
 
@@ -146,29 +146,29 @@ $$
 
 ![基本思想 · 图 4](assets/fig-017.png)
 
-给定真实数据分布中的一个样本 $x_0$，模型根据随机选择的时间步 $t$，向 $x_0$ 中加入不同程度的随机噪声，通常 $t$ 越大，加入的噪声越多，得到的 $x_t$ 就越接近纯噪声：
+给定真实数据分布中的一个样本 $x_0$ ，模型根据随机选择的时间步 $t$ ，向 $x_0$ 中加入不同程度的随机噪声，通常 $t$ 越大，加入的噪声越多，得到的 $x_t$ 就越接近纯噪声：
 
 $$
 x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon,\qquad\epsilon\sim\mathcal N(0,I)
 $$
 
-这里的 $\epsilon$ 不是“第 $t$ 步刚加入的一小部分噪声”，而是从 $x_0$ 变成 $x_t$ 的累计等效噪声。模型的训练目标是：给定 $x_t$ 和 $t$，预测其中的累计噪声 $\epsilon$。对于一个训练样本，因为真实的 $x_0$ 和加入的真实噪声 $\epsilon$ 都是已知的，所以可以通过：
+这里的 $\epsilon$ 不是“第 $t$ 步刚加入的一小部分噪声”，而是从 $x_0$ 变成 $x_t$ 的累计等效噪声。模型的训练目标是：给定 $x_t$ 和 $t$ ，预测其中的累计噪声 $\epsilon$ 。对于一个训练样本，因为真实的 $x_0$ 和加入的真实噪声 $\epsilon$ 都是已知的，所以可以通过：
 
 $$
 x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\epsilon}{\sqrt{\bar\alpha_t}}
 $$
 
-准确恢复原来的 $x_0$。但模型最终学习到的并不是“记住每张图片具体加入了什么噪声”，而是：看到一个处于噪声等级 $t$ 的 $x_t$ 时，判断真实图像分布大概位于哪个方向。
+准确恢复原来的 $x_0$ 。但模型最终学习到的并不是“记住每张图片具体加入了什么噪声”，而是：看到一个处于噪声等级 $t$ 的 $x_t$ 时，判断真实图像分布大概位于哪个方向。
 
 为什么让网络预测 $\epsilon$ 而不是直接图像？
 
-DDPM 论文发现，如果让神经网络直接去预测复杂的图像均值 $\mu_\theta$，网络很难训练，生成效果较差；而如果让网络去预测高斯噪声 $\epsilon_\theta$ （即 $\mathcal L_{\text{simple}}$ 损失函数），网络的优化目标变成了类似传统去噪自编码器（Denoising Autoencoder）的形式，训练极其稳定，生成的图像质量也大幅提升。
+DDPM 论文发现，如果让神经网络直接去预测复杂的图像均值 $\mu_\theta$ ，网络很难训练，生成效果较差；而如果让网络去预测高斯噪声 $\epsilon_\theta$ （即 $\mathcal L_{\text{simple}}$ 损失函数），网络的优化目标变成了类似传统去噪自编码器（Denoising Autoencoder）的形式，训练极其稳定，生成的图像质量也大幅提升。
 
 模型推理
 
 ![基本思想 · 图 5](assets/fig-020.png)
 
-推理阶段从纯噪声开始：$x_T\sim\mathcal N(0,I)$。模型会根据 $x_T$ 预测其中的噪声。但是，这时候不能简单地通过一次减法得到最终的 $x_0$。原因不是公式失效，而是推理时并不存在一张预先确定的 $x_0$，也不存在一份真实、可被准确找回的噪声，我们只有随机生成的 $x_T$。同一个 $x_t$ 可能由许多不同的“干净图像 + 噪声”组合得到，所以模型无法确定唯一的 $x_0$。它只能根据训练数据判断：在所有可能产生当前 $x_t$ 的干净图像中，它们平均位于什么方向？
+推理阶段从纯噪声开始： $x_T\sim\mathcal N(0,I)$ 。模型会根据 $x_T$ 预测其中的噪声。但是，这时候不能简单地通过一次减法得到最终的 $x_0$ 。原因不是公式失效，而是推理时并不存在一张预先确定的 $x_0$ ，也不存在一份真实、可被准确找回的噪声，我们只有随机生成的 $x_T$ 。同一个 $x_t$ 可能由许多不同的“干净图像 + 噪声”组合得到，所以模型无法确定唯一的 $x_0$ 。它只能根据训练数据判断：在所有可能产生当前 $x_t$ 的干净图像中，它们平均位于什么方向？
 
 因此：
 
@@ -176,11 +176,11 @@ $$
 \hat x_0\approx\mathbb E[x_0\mid x_t]
 $$
 
-也就是说，$\hat x_0$ 是根据当前 $x_t$ 对干净图像作出的平均估计，不一定是一张真实、清晰的最终图像。
+也就是说， $\hat x_0$ 是根据当前 $x_t$ 对干净图像作出的平均估计，不一定是一张真实、清晰的最终图像。
 
 一个通俗例子：
 
-假设我们看到一个模糊的“蓝色眼睛的猫” $x_t$，它可能来自：
+假设我们看到一个模糊的“蓝色眼睛的猫” $x_t$ ，它可能来自：
 
 一只红色眼睛的猫，加上某种干扰；
 
@@ -188,7 +188,7 @@ $$
 
 一只绿色眼睛的猫，加上另一种干扰。
 
-仅根据当前的 $x_t$，我们无法确定原始猫的眼睛究竟是什么颜色。但是，模型见过大量猫的图片，因此可以判断：当前这个 $x_t$ 大概率应该朝“某种合理的猫”的方向变化，而不是朝汽车或建筑的方向变化。
+仅根据当前的 $x_t$ ，我们无法确定原始猫的眼睛究竟是什么颜色。但是，模型见过大量猫的图片，因此可以判断：当前这个 $x_t$ 大概率应该朝“某种合理的猫”的方向变化，而不是朝汽车或建筑的方向变化。
 
 DDPM 不会直接把模型预测的全部噪声一次性减掉，而是利用这个预测计算当前的一小步：
 
@@ -196,10 +196,10 @@ $$
 x_{t-1}=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)+\sigma_t z
 $$
 
-- 模型预测的 $\epsilon_\theta$：告诉我们干净图像大概在哪个方向；
-- 公式中的系数 $\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}$：控制这一步应该前进多远；
-- $\mu_\theta=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)$：表示按照当前判断，最平均、最可能到达的位置；
-- $\sigma_t z$：让我们在这个位置附近真正采样一个具体结果。
+- 模型预测的 $\epsilon_\theta$ ：告诉我们干净图像大概在哪个方向；
+- 公式中的系数 $\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}$ ：控制这一步应该前进多远；
+- $\mu_\theta=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)$ ：表示按照当前判断，最平均、最可能到达的位置；
+- $\sigma_t z$ ：让我们在这个位置附近真正采样一个具体结果。
 
 因此：模型预测完整的去噪方向，采样公式决定当前只沿该方向前进一步。
 
@@ -217,11 +217,11 @@ DDPM 包含两个主要的过程：前向加噪过程（Forward Process）和反
 
 前向过程（Forward Process）：不断加噪。
 
-给定真实数据分布中的一个样本 $x_0$，我们在 $T$ 个时间步内不断向其中添加微小的高斯噪声，直到图像完全变成一个纯高斯噪声 $x_T$。
+给定真实数据分布中的一个样本 $x_0$ ，我们在 $T$ 个时间步内不断向其中添加微小的高斯噪声，直到图像完全变成一个纯高斯噪声 $x_T$ 。
 
 反向过程（Reverse Process）：去噪生成。
 
-反向过程的目标是从纯高斯噪声 $x_T\sim\mathcal N(0,I)$ 开始，一步步预测并剔除噪声，最终恢复出真实图像 $x_0$。
+反向过程的目标是从纯高斯噪声 $x_T\sim\mathcal N(0,I)$ 开始，一步步预测并剔除噪声，最终恢复出真实图像 $x_0$ 。
 
 因为真实的条件概率分布 $q(x_{t-1}\mid x_t)$ 无法直接求解，我们使用一个神经网络（通常是 U-Net）来参数化近似它：
 
@@ -229,7 +229,7 @@ $$
 p_\theta(x_{t-1}\mid x_t)=\mathcal N(x_{t-1};\mu_\theta(x_t,t),\Sigma_\theta(x_t,t))
 $$
 
-在 DDPM 中，协方差矩阵 $\Sigma_\theta(x_t,t)$ 通常被设为固定值（如 $\sigma_t^2 I=\beta_t I$），因此网络的核心任务是预测均值 $\mu_\theta(x_t,t)$，或者等价地去预测在 $x_t$ 中包含的噪声 $\epsilon$。
+在 DDPM 中，协方差矩阵 $\Sigma_\theta(x_t,t)$ 通常被设为固定值（如 $\sigma_t^2 I=\beta_t I$ ），因此网络的核心任务是预测均值 $\mu_\theta(x_t,t)$ ，或者等价地去预测在 $x_t$ 中包含的噪声 $\epsilon$ 。
 
 #### 损失函数（Loss Function）
 
@@ -239,13 +239,13 @@ $$
 x_0\sim q_{\text{data}}(x_0)
 $$
 
-然后随机选择时间步 $t$，采样高斯噪声：$\epsilon\sim\mathcal N(0,I)$。利用前向扩散过程的闭式公式，直接得到噪声图像：
+然后随机选择时间步 $t$ ，采样高斯噪声： $\epsilon\sim\mathcal N(0,I)$ 。利用前向扩散过程的闭式公式，直接得到噪声图像：
 
 $$
 x_t=\sqrt{\bar\alpha_t}x_0+\sqrt{1-\bar\alpha_t}\epsilon
 $$
 
-其中，$t$ 越大，$\bar\alpha_t$ 通常越小，$x_t$ 中保留的原始图像信息越少。这里的 $\epsilon$ 可以看作从 $x_0$ 到 $x_t$ 的累计等效噪声，它等价地概括了前面所有逐步加噪操作，而不是仅表示第 $t$ 步加入的噪声。模型接受 $x_t$ 和 $t$，预测：
+其中， $t$ 越大， $\bar\alpha_t$ 通常越小， $x_t$ 中保留的原始图像信息越少。这里的 $\epsilon$ 可以看作从 $x_0$ 到 $x_t$ 的累计等效噪声，它等价地概括了前面所有逐步加噪操作，而不是仅表示第 $t$ 步加入的噪声。模型接受 $x_t$ 和 $t$ ，预测：
 
 $$
 \epsilon_\theta(x_t,t)
@@ -257,7 +257,7 @@ $$
 \mathcal L=\mathbb E\left[\left\Vert\epsilon-\epsilon_\theta(x_t,t)\right\Vert^2\right]
 $$
 
-对于单个训练样本，如果知道真实噪声 $\epsilon$，可以代数地恢复原始图像：
+对于单个训练样本，如果知道真实噪声 $\epsilon$ ，可以代数地恢复原始图像：
 
 $$
 x_0=\frac{x_t-\sqrt{1-\bar\alpha_t}\epsilon}{\sqrt{\bar\alpha_t}}
@@ -269,7 +269,7 @@ $$
 \epsilon_\theta(x_t,t)=\mathbb E[\epsilon\mid x_t,t]
 $$
 
-因此，模型实际上学习的是：给定当前噪声状态 $x_t$，数据分布大致位于哪个方向。这也等价于学习噪声分布的 score，并间接学习反向扩散过程。
+因此，模型实际上学习的是：给定当前噪声状态 $x_t$ ，数据分布大致位于哪个方向。这也等价于学习噪声分布的 score，并间接学习反向扩散过程。
 
 通过噪声预测可以构造：
 
@@ -287,12 +287,12 @@ $$
 
 #### 推理/采样过程 (Sampling)
 
-在生成阶段，我们无法并行，必须从 $t=T$ 开始一步一步倒推到 $t=0$：
+在生成阶段，我们无法并行，必须从 $t=T$ 开始一步一步倒推到 $t=0$ ：
 
-1. 从标准高斯分布中采样一个纯噪声 $x_T\sim\mathcal N(0,I)$；
+1. 从标准高斯分布中采样一个纯噪声 $x_T\sim\mathcal N(0,I)$ ；
 2. For $t=T,T-1,\ldots,1$ do：
-   - 采样一个随机高斯噪声 $z\sim\mathcal N(0,I)$（若 $t=1$，则 $z=0$）；
-   - 根据模型预测的噪声，计算上一步的图像 $x_{t-1}$：
+   - 采样一个随机高斯噪声 $z\sim\mathcal N(0,I)$ （若 $t=1$ ，则 $z=0$ ）；
+   - 根据模型预测的噪声，计算上一步的图像 $x_{t-1}$ ：
 
 $$
 x_{t-1}=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)+\sigma_t z
@@ -300,19 +300,17 @@ $$
 
 5. End For
 
-返回 $x_0$（输出最终生成的清晰图像）
+返回 $x_0$ （输出最终生成的清晰图像）
 
 <details>
 <summary><strong>预测均值和噪声的关系</strong></summary>
 
-```math
-\mu_\theta(x_t,t)=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)
-```
+$\mu_\theta(x_t,t)=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)$
 
 这个公式揭示了 $\mu_\theta(x_t,t)$ 与 $\epsilon$ 之间的绝对相关性：
 
 1. 数学上的等价性：预测均值 $\mu_\theta$ 和预测噪声 $\epsilon_\theta$ 在数学上是一一对应的。预测出了图像中包含的噪声，就等于预测出了去噪后的图像均值。
-2. 推理时的直观解释：在采样阶段，我们已知 $x_t$ （当前的模糊图片），网络帮我们指出了这里面藏了多少噪声 $\epsilon$。我们将 $x_t$ 减去这个噪声的加权变换，其实就是物理上把噪声从当前图片中剔除掉一部分，从而得到了下一步更加清晰的图像均值。
+2. 推理时的直观解释：在采样阶段，我们已知 $x_t$ （当前的模糊图片），网络帮我们指出了这里面藏了多少噪声 $\epsilon$ 。我们将 $x_t$ 减去这个噪声的加权变换，其实就是物理上把噪声从当前图片中剔除掉一部分，从而得到了下一步更加清晰的图像均值。
 
 </details>
 
@@ -338,9 +336,9 @@ SD 1.5 的生成管线主要由以下四个核心部分组成：
 
 - 核心组件/输入：Latent Seed（潜空间种子）。
 
-- 它做什么： 提供图像生成的“创意随机性”。管线开始时，会生成一个符合标准正态分布（高斯噪声 $\sim\mathcal N(0,1)$）的纯随机噪声矩阵。
+- 它做什么： 提供图像生成的“创意随机性”。管线开始时，会生成一个符合标准正态分布（高斯噪声 $\sim\mathcal N(0,1)$ ）的纯随机噪声矩阵。
 
-- 输出： 一个大小为 $64\times64$ 的潜空间噪声特征图（$64\times64$ latents）。这就是未来图像的雏形，但此时它还只是纯粹的杂色。
+- 输出： 一个大小为 $64\times64$ 的潜空间噪声特征图（ $64\times64$ latents）。这就是未来图像的雏形，但此时它还只是纯粹的杂色。
 
 #### 潜空间去噪循环核心 (U-Net & Scheduler)
 
@@ -348,7 +346,7 @@ SD 1.5 的生成管线主要由以下四个核心部分组成：
 
 - 核心组件 A：Text conditioned latent UNet（文本条件潜空间 U-Net）。
 
-- 它做什么： 它是整个模型的核心“大脑”。在每个时间步，它结合右侧输入的文本嵌入向量（$77\times768$），去预测左侧输入的 $64\times64$ 潜空间特征图里包含了多少“噪声”。
+- 它做什么： 它是整个模型的核心“大脑”。在每个时间步，它结合右侧输入的文本嵌入向量（ $77\times768$ ），去预测左侧输入的 $64\times64$ 潜空间特征图里包含了多少“噪声”。
 
 - 它由什么构成： 这是一个大约 8.6 亿参数的 跨注意力 U-Net（Cross-Attention U-Net）。它由交替拼接的 CNN 残差块（ResNet Blocks，负责处理图像空间结构） 和 交叉注意力/自注意力模块（Spatial Transformers，负责让图像和文本进行语义对齐） 构成。
 
@@ -364,7 +362,7 @@ SD 1.5 的生成管线主要由以下四个核心部分组成：
 
   - 这个过程会重复 $N$ 次（通常为 20~50 步）。
 
-- 最终输出： 经过 $N$ 次循环后，最终输出一个完全去噪、充满文本语义信息的 $64\times64$ 条件潜空间特征图（$64\times64$ conditioned latents）。
+- 最终输出： 经过 $N$ 次循环后，最终输出一个完全去噪、充满文本语义信息的 $64\times64$ 条件潜空间特征图（ $64\times64$ conditioned latents）。
 
 #### 图像解码输出部分 (VAE Decoder)
 
@@ -399,12 +397,12 @@ SD 1.5 的生成管线主要由以下四个核心部分组成：
 
 |训练步骤|扩散模型 (Diffusion Models)|流匹配 (Flow-Matching)|
 |---|---|---|
-|1. 目标数据|获取一张真实图像：$X_1\sim\mathrm{data}$|获取一张真实图像：$X_1\sim\mathrm{data}$|
-|2. 时间与噪声|采样时间步：$t\sim U(0,1)$|采样时间步和噪声：$t\sim U(0,1),\quad X_0\sim\mathcal N(0,1)$|
-|3. 加噪 / 插值|前向扩散（Forward Diffusion）：利用方差规则（$\alpha_t$）创建含噪版本：$X_t=\sqrt{\alpha_t}X_1+\sqrt{1-\alpha_t}\epsilon$|线性插值（Interpolate）：通过直线路径直接连接噪声和数据：$X_t=(1-t)X_0+tX_1$|
-|4. 真实标签目标|预测的目标是注入的随机噪声：$\epsilon$|计算真实速度（GT Velocity）：目标是从噪声指向数据的方向向量：$v(X_t,t)=X_1-X_0$|
-|5. 模型预测|预测噪声：神经网络尝试猜测在时间步 $t$ 时添加的噪声：$\hat\epsilon=\mathrm{model}(X_t,t)$|预测速度：神经网络尝试猜测向量的方向：$\hat v=\mathrm{model}(X_t,t)$|
-|6. 损失函数|噪声的 L2 损失：$\mathcal L=\Vert\hat\epsilon-\epsilon\Vert_2$|速度的均方误差（MSE）损失：$\mathcal L=\mathrm{MSE}(\hat v,v)$|
+|1. 目标数据|获取一张真实图像： $X_1\sim\mathrm{data}$ |获取一张真实图像： $X_1\sim\mathrm{data}$ |
+|2. 时间与噪声|采样时间步： $t\sim U(0,1)$ |采样时间步和噪声： $t\sim U(0,1),\quad X_0\sim\mathcal N(0,1)$ |
+|3. 加噪 / 插值|前向扩散（Forward Diffusion）：利用方差规则（ $\alpha_t$ ）创建含噪版本： $X_t=\sqrt{\alpha_t}X_1+\sqrt{1-\alpha_t}\epsilon$ |线性插值（Interpolate）：通过直线路径直接连接噪声和数据： $X_t=(1-t)X_0+tX_1$ |
+|4. 真实标签目标|预测的目标是注入的随机噪声： $\epsilon$ |计算真实速度（GT Velocity）：目标是从噪声指向数据的方向向量： $v(X_t,t)=X_1-X_0$ |
+|5. 模型预测|预测噪声：神经网络尝试猜测在时间步 $t$ 时添加的噪声： $\hat\epsilon=\mathrm{model}(X_t,t)$ |预测速度：神经网络尝试猜测向量的方向： $\hat v=\mathrm{model}(X_t,t)$ |
+|6. 损失函数|噪声的 L2 损失： $\mathcal L=\Vert\hat\epsilon-\epsilon\Vert_2$ |速度的均方误差（MSE）损失： $\mathcal L=\mathrm{MSE}(\hat v,v)$ |
 
 扩散模型 (Diffusion Models — SDE 框架)
 
@@ -416,7 +414,7 @@ $$
 
 - 生成执行：
 
-- 采样随机噪声：$X_0\sim\mathcal N(0,1)$。
+- 采样随机噪声： $X_0\sim\mathcal N(0,1)$ 。
 - 在固定的 $T$ 个时间步内，使用离散公式对 $t\in(0,1]$ 执行逆向扩散（Backward Diffusion）：
 
 $$
@@ -435,7 +433,7 @@ $$
 
 - 生成执行：
 
-- 采样随机噪声：$X_0\sim\mathcal N(0,1)$。
+- 采样随机噪声： $X_0\sim\mathcal N(0,1)$ 。
 - 使用现成的常微分方程求解器（ODE Solver）对预测的速度场进行从 0 到 1 的积分。求解器会评估 $v$ 并采用自适应步长来计算出最终的清晰图像：
 
 $$
@@ -453,7 +451,7 @@ $$
 
 #### Flow Matching 的问题
 
-在训练阶段，模型采用的是随机配对机制。这意味着同一个高斯噪声样本 $x_0$，在第 50 个 Batch 中可能会被配对给一张“狗”的图片，而在第 500 个 Batch 中又会被配对给一张“汽车”的图片。
+在训练阶段，模型采用的是随机配对机制。这意味着同一个高斯噪声样本 $x_0$ ，在第 50 个 Batch 中可能会被配对给一张“狗”的图片，而在第 500 个 Batch 中又会被配对给一张“汽车”的图片。
 
 面对这种随机且相互冲突的配对，神经网络为了最小化训练损失，不得不对这些交叉的条件向量场进行取平均（Averaging）。
 
@@ -473,11 +471,11 @@ Rectified Flow 正是为了解决这种由随机配对带来的轨迹弯曲而�
 
 阶段一：用“弯曲模型”生成确定性样本
 
-首先，我们照常训练一个标准的、路径有些许弯曲和混乱的模型（称为 1-Rectified Flow）。接着，我们给这个模型输入一个特定的高斯噪声 $x_0$。它会沿着之前学到的那些顺滑分叉但略带弯曲的“隐空间公路”一路前行，最终在 $t=1$ 时输出一个具体且特定的图像（例如，一张白猫的图片 $\hat x_1$）。
+首先，我们照常训练一个标准的、路径有些许弯曲和混乱的模型（称为 1-Rectified Flow）。接着，我们给这个模型输入一个特定的高斯噪声 $x_0$ 。它会沿着之前学到的那些顺滑分叉但略带弯曲的“隐空间公路”一路前行，最终在 $t=1$ 时输出一个具体且特定的图像（例如，一张白猫的图片 $\hat x_1$ ）。
 
 阶段二：锁定配对，拒绝随机（2-Rectified Flow）
 
-在接下来的新一轮训练（称为 2-Rectified Flow）中，Rectified Flow 做出了最关键的改变——将它们强行锁定（Lock them together）。模型向神经网络下达了绝对的指令：“从现在开始，这个特定的高斯噪声 $x_0$，有且仅能与这张特定的白猫图片 $\hat x_1$ 进行配对。”
+在接下来的新一轮训练（称为 2-Rectified Flow）中，Rectified Flow 做出了最关键的改变——将它们强行锁定（Lock them together）。模型向神经网络下达了绝对的指令：“从现在开始，这个特定的高斯噪声 $x_0$ ，有且仅能与这张特定的白猫图片 $\hat x_1$ 进行配对。”
 
 ![Rectified Flow 的解决方式 · 图 11](assets/fig-060.png)
 
@@ -542,11 +540,11 @@ $$
 
 其中：
 
-- $B$：批量大小 (Batch Size)
-- $N$：Token 数量 (Number of Tokens)
-- $D$：隐藏维度或特征维度 (Hidden/Feature Dimension)
+- $B$ ：批量大小 (Batch Size)
+- $N$ ：Token 数量 (Number of Tokens)
+- $D$ ：隐藏维度或特征维度 (Hidden/Feature Dimension)
 
-LayerNorm 通常对最后一个维度 $D$ 进行归一化。对于单个 Token $x\in\mathbb R^D$，LayerNorm 首先计算其均值和方差：
+LayerNorm 通常对最后一个维度 $D$ 进行归一化。对于单个 Token $x\in\mathbb R^D$ ，LayerNorm 首先计算其均值和方差：
 
 $$
 \mu=\frac1D\sum_{d=1}^D x_d,\qquad \sigma^2=\frac1D\sum_{d=1}^D(x_d-\mu)^2
@@ -558,7 +556,7 @@ $$
 \hat x_d=\frac{x_d-\mu}{\sqrt{\sigma^2+\epsilon}}
 $$
 
-可学习参数的形状为：$\gamma,\beta\in\mathbb R^D$。它们会广播（Broadcast）到批量维度和 Token 维度上：
+可学习参数的形状为： $\gamma,\beta\in\mathbb R^D$ 。它们会广播（Broadcast）到批量维度和 Token 维度上：
 
 ```text
 x:     [B, N, D]
@@ -573,7 +571,7 @@ $$
 y_d=\gamma\hat x_d+\beta
 $$
 
-如果没有 $\gamma$ 和 $\beta$，LayerNorm 将始终产生标准化后的激活值。虽然这提高了数值稳定性，但限制了模型的表达能力。通过引入这两个仿射变换参数（Affine Parameters），模型可以学习到最合适的输出分布。因此，LayerNorm 负责稳定输入，而 $\gamma$ 和 $\beta$ 则负责恢复表现的灵活性。
+如果没有 $\gamma$ 和 $\beta$ ，LayerNorm 将始终产生标准化后的激活值。虽然这提高了数值稳定性，但限制了模型的表达能力。通过引入这两个仿射变换参数（Affine Parameters），模型可以学习到最合适的输出分布。因此，LayerNorm 负责稳定输入，而 $\gamma$ 和 $\beta$ 则负责恢复表现的灵活性。
 
 #### Adaptive LayerNorm
 
@@ -589,7 +587,7 @@ $$
 y=\gamma\odot\mathrm{LN}(x)+\beta
 $$
 
-在这里， $\gamma$ 和 $\beta$ 对每个样本都是相同的。自适应层归一化（Adaptive LayerNorm，简称 adaLN）则让缩放和位移参数依赖于一个条件向量（Conditioning Vector）$c$：
+在这里， $\gamma$ 和 $\beta$ 对每个样本都是相同的。自适应层归一化（Adaptive LayerNorm，简称 adaLN）则让缩放和位移参数依赖于一个条件向量（Conditioning Vector） $c$ ：
 
 $$
 \mathrm{adaLN}(x,c)=(1+\gamma(c))\odot\mathrm{LN}(x)+\beta(c)
@@ -611,7 +609,7 @@ $$
 (\gamma,\beta,\alpha)=\mathrm{split}(\mathrm{MLP}(c),3)
 $$
 
-其中，门控参数（Gate）$\alpha$ 用于控制注意力（Attention）分支或 MLP 分支对残差流（Residual Stream）的影响强度。模块结构如下：
+其中，门控参数（Gate） $\alpha$ 用于控制注意力（Attention）分支或 MLP 分支对残差流（Residual Stream）的影响强度。模块结构如下：
 
 $$
 h'=h+\alpha_{\mathrm{attn}}\cdot\mathrm{Attention}(\mathrm{adaLN}(h,c))
@@ -634,15 +632,12 @@ $$
 
 1. 经过调制后，adaLN 生成的参数形状为
 
-```math
-\gamma(c),\beta(c)\in\mathbb{R}^{B\times D}
-```
+$\gamma(c),\beta(c)\in\mathbb{R}^{B\times D}$
 
-所以，不同的样本 $b$、不同的特征 $c$ 有不同的调制方式，一个样本内的所有 image token $n$ 都接收相同的缩放和偏移向量。Transformer 的特征维度通常代表特定的概念，例如纹理、边缘、形状或语义属性。条件向量可以通过放大、抑制或偏移这些特征通道来发挥作用：
+所以，不同的样本 $b$ 、不同的特征 $c$ 有不同的调制方式，一个样本内的所有 image token $n$ 都接收相同的缩放和偏移向量。Transformer 的特征维度通常代表特定的概念，例如纹理、边缘、形状或语义属性。条件向量可以通过放大、抑制或偏移这些特征通道来发挥作用：
 
-```math
-\begin{aligned}\gamma_d(c)>0&\implies\text{strengthen feature channel }d\\\gamma_d(c)<0&\implies\text{suppress feature channel }d\end{aligned}
-```
+- $\gamma_d(c)>0$ ⇒ strengthen feature channel $d$
+- $\gamma_d(c)<0$ ⇒ suppress feature channel $d$
 
 例如，面对“狗”这一类别条件时，adaLN 可以强调对动物结构和毛发有用的特征通道。
 
@@ -705,7 +700,7 @@ T5 的架构由两个截然不同的层堆栈组成：编码器（Encoder）和�
 
 ![Flux Pipeline · 图 16](assets/fig-083.png)
 
-与普通的扩散模型（Diffusion Models）一样，Flux 在对带有噪声的隐变量 $z_t$ 进行预处理后，模型会在隐空间（Latent Space）中对其进行迭代优化。最终优化完成的 $z_0$ （=隐藏状态 $0$）将使用预训练好的 VAE 解码器（Decoder）解码为一张 RGB 图像。
+与普通的扩散模型（Diffusion Models）一样，Flux 在对带有噪声的隐变量 $z_t$ 进行预处理后，模型会在隐空间（Latent Space）中对其进行迭代优化。最终优化完成的 $z_0$ （=隐藏状态 $0$ ）将使用预训练好的 VAE 解码器（Decoder）解码为一张 RGB 图像。
 
 ![Flux Pipeline · 图 17](assets/fig-084.png)
 
@@ -715,13 +710,13 @@ T5 的架构由两个截然不同的层堆栈组成：编码器（Encoder）和�
 
 #### Patchify
 
-模型接收到的原始噪声张量形状为 $(B,16,H_{\mathrm{latent}},W_{\mathrm{latent}})$，其中 $B$ 是批量大小（Batch Size），$16$ 代表 VAE 的通道数。FLUX.1 采用 $2\times2$ 的 Patch 大小（Patch Size） 将空间维度展平为 Token。通过一种入门级的序列化格式，它对张量进行了如下重排（Reshape）：
+模型接收到的原始噪声张量形状为 $(B,16,H_{\mathrm{latent}},W_{\mathrm{latent}})$ ，其中 $B$ 是批量大小（Batch Size）， $16$ 代表 VAE 的通道数。FLUX.1 采用 $2\times2$ 的 Patch 大小（Patch Size） 将空间维度展平为 Token。通过一种入门级的序列化格式，它对张量进行了如下重排（Reshape）：
 
 $$
 \mathrm{Rearrange}:(B,16,H,W)\to\left(B,\frac H2\times\frac W2,16\times2\times2\right)
 $$
 
-该操作将二维的空间网格压缩成了一个一维的 Token 序列。每个 Patch 的特征维度变成了 $16\times2\times2=64$。
+该操作将二维的空间网格压缩成了一个一维的 Token 序列。每个 Patch 的特征维度变成了 $16\times2\times2=64$ 。
 
 问题：为什么 Patch 大小是 2？
 
@@ -754,7 +749,7 @@ Q_img, K_img, V_img ∈ [B, N_img, D] or [B, H, N_img, d]
 Q_txt, K_txt, V_txt ∈ [B, N_txt, D] or [B, H, N_txt, d]
 ```
 
-生成的 $Q/K/V$ 张量会在 Token/序列维度上进行拼接（Concatenate），从而组合在一起进行注意力计算。因此，拼接后的输出 $Q/K/V_{\mathrm{joint}}$ 的维度将变为 $[B,N_{\mathrm{txt}}+N_{\mathrm{img}},D]$。接着，在组合后的序列上统一计算注意力。
+生成的 $Q/K/V$ 张量会在 Token/序列维度上进行拼接（Concatenate），从而组合在一起进行注意力计算。因此，拼接后的输出 $Q/K/V_{\mathrm{joint}}$ 的维度将变为 $[B,N_{\mathrm{txt}}+N_{\mathrm{img}},D]$ 。接着，在组合后的序列上统一计算注意力。
 
 在注意力计算完成后，输出会沿着序列维度 Split，以获得更新后的图像 Token 和文本Token：
 
@@ -910,7 +905,7 @@ MLP 分支赋予了模型更强的表达能力。
 
 ![模型架构 · 图 20](assets/fig-099.png)
 
-语言侧选用任意 LLM（LLaVA 选择 Vicuna），视觉侧使用预训练的 CLIP ViT-L/14 作为 vision encoder。CLIP 输出图像特征 $Z_v=g(X_v)$ ，然后通过一个可训练的线性矩阵 W 投影到 LLM 的词嵌入空间，得到视觉 token：$H_v=W\cdot Z_v$ 。这样图像特征就可以像文本 token embedding 一样被送入语言模型，这个连接器就类似一个简单的视觉到语言空间适配器。
+语言侧选用任意 LLM（LLaVA 选择 Vicuna），视觉侧使用预训练的 CLIP ViT-L/14 作为 vision encoder。CLIP 输出图像特征 $Z_v=g(X_v)$ ，然后通过一个可训练的线性矩阵 W 投影到 LLM 的词嵌入空间，得到视觉 token： $H_v=W\cdot Z_v$ 。这样图像特征就可以像文本 token embedding 一样被送入语言模型，这个连接器就类似一个简单的视觉到语言空间适配器。
 
 ```text
 LLaVA 图像处理流程
@@ -1402,19 +1397,19 @@ shape: (T × Gh/2 × Gw/2, LLM hidden size)
 > ROFORMER: ENHANCED TRANSFORMER WITH ROTARY POSITION EMBEDDING<br>
 > 深圳追一科技（2023）
 
-旋转位置编码（Rotary Position Embedding，简称 RoPE）是一种用于 Transformer 架构中向模型注入位置信息的技术。与传统的绝对位置编码（如在输入层直接将固定的或可学习的位置向量加到 token 嵌入中）不同，RoPE 是在自注意力机制内部，将 Query ($Q$) 和 Key ($K$) 向量乘以一个旋转矩阵。所以，RoPE 在每一次注意力计算之前都要重新加入，且每一次加入的值都相同。
+旋转位置编码（Rotary Position Embedding，简称 RoPE）是一种用于 Transformer 架构中向模型注入位置信息的技术。与传统的绝对位置编码（如在输入层直接将固定的或可学习的位置向量加到 token 嵌入中）不同，RoPE 是在自注意力机制内部，将 Query ( $Q$ ) 和 Key ( $K$ ) 向量乘以一个旋转矩阵。所以，RoPE 在每一次注意力计算之前都要重新加入，且每一次加入的值都相同。
 
 注意：RoPE 一开始就是为了文本输入提出的，但 RoPE 又天生非常适合图像输入。
 
 ![RoPE · 图 22](assets/fig-131.png)
 
-RoPE 的核心思想源于几何学：将 token 的位置表示为多维空间中的旋转角度。每个特征向量（大小为 $d$）都会被切分为 $d/2$ 个二维子空间。对于处于绝对位置 $m$ 的 token，每个二维子空间都会使用一个 $2\times2$ 的旋转矩阵，旋转一个与 $m$ 成正比的角度：
+RoPE 的核心思想源于几何学：将 token 的位置表示为多维空间中的旋转角度。每个特征向量（大小为 $d$ ）都会被切分为 $d/2$ 个二维子空间。对于处于绝对位置 $m$ 的 token，每个二维子空间都会使用一个 $2\times2$ 的旋转矩阵，旋转一个与 $m$ 成正比的角度：
 
 $$
 R_{m,\theta_i}=\begin{pmatrix}\cos(m\theta_i)&-\sin(m\theta_i)\\\sin(m\theta_i)&\cos(m\theta_i)\end{pmatrix}
 $$
 
-当模型计算位置 $m$ 的 query 与位置 $n$ 的 key 之间的注意力分数时，点积运算会自然地提取出它们旋转角度之间的差值（即相对距离 $m-n$）：
+当模型计算位置 $m$ 的 query 与位置 $n$ 的 key 之间的注意力分数时，点积运算会自然地提取出它们旋转角度之间的差值（即相对距离 $m-n$ ）：
 
 $$
 \langle R_m Q,R_n K\rangle=Q^\top R_m^\top R_n K=Q^\top R_{n-m}K
@@ -1428,13 +1423,13 @@ $$
      m               n
 ```
 
-假设我们的注意力头维度（Head Dim）$d=64$，RoPE 会将这个庞大的 64 维向量切分为 32 个独立的二维配对（2D pairs）：
+假设我们的注意力头维度（Head Dim） $d=64$ ，RoPE 会将这个庞大的 64 维向量切分为 32 个独立的二维配对（2D pairs）：
 
 $$
 \mathbf x=[\underbrace{x_1,x_2}_{1},\underbrace{x_3,x_4}_{2},\ldots,\underbrace{x_{d-1},x_d}_{d/2}]
 $$
 
-每一对向量都会按照其专属的独特频率（$\theta_1,\theta_2,\ldots$）进行旋转。对于一个维度为 $d$ 的注意力头，总共有 $d/2$ 对向量。第 $i$ 对向量（$i$ 范围从 $0$ 到 $d/2-1$）的基础频率公式定义如下：
+每一对向量都会按照其专属的独特频率（ $\theta_1,\theta_2,\ldots$ ）进行旋转。对于一个维度为 $d$ 的注意力头，总共有 $d/2$ 对向量。第 $i$ 对向量（ $i$ 范围从 $0$ 到 $d/2-1$ ）的基础频率公式定义如下：
 
 $$
 \theta_i=\theta^{-2i/d}=\frac1{\theta^{2i/d}}
@@ -1448,16 +1443,16 @@ $$
 [m\cdot\theta_0,m\cdot\theta_1,\ldots,m\cdot\theta_{d/2-1}]
 $$
 
-- 高频部分（$\theta_0=1$）： 前面几个维度旋转得非常快。即使位置只从 $m=1$ 移动到 $m=2$，角度也会发生巨大的变化。这有助于模型捕获局部的、精准的语法结构（例如判断一个逗号或某个 token 是否紧邻着另一个单词）。
+- 高频部分（ $\theta_0=1$ ）： 前面几个维度旋转得非常快。即使位置只从 $m=1$ 移动到 $m=2$ ，角度也会发生巨大的变化。这有助于模型捕获局部的、精准的语法结构（例如判断一个逗号或某个 token 是否紧邻着另一个单词）。
 
-- 低频部分（$\theta_{31}\approx0.0001$）： 靠后的维度旋转得极其缓慢。位置从 1 移动到 2 时角度几乎没有变化，但在位置 1 到位置 1000 之间会有明显的改变。这有助于模型捕获跨越整个段落或章节的长距离语义关系。
+- 低频部分（ $\theta_{31}\approx0.0001$ ）： 靠后的维度旋转得极其缓慢。位置从 1 移动到 2 时角度几乎没有变化，但在位置 1 到位置 1000 之间会有明显的改变。这有助于模型捕获跨越整个段落或章节的长距离语义关系。
 
-|相对距离 $n-m$|高频维度 $\theta_0=1.0$|低频维度 $\theta_{31}\approx0.0001$|
+|相对距离 $n-m$ |高频维度 $\theta_0=1.0$ |低频维度 $\theta_{31}\approx0.0001$ |
 |---|---|---|
-|$0$（自注意力）|$\Delta\alpha=0$。无旋转（$R$ 为单位矩阵）。点积达到绝对最大值。|$\Delta\alpha=0$。无旋转。点积达到绝对最大值。|
-|$+1$（紧邻的邻居）|$\Delta\alpha=1.0$ 弧度（$\approx57^\circ$）。向量在圆周上跨出了一大步，注意力大幅下降。|$\Delta\alpha=0.0001$ 弧度（$\approx0.005^\circ$）。向量几乎没有移动，注意力保持完好。|
-|$+100$（相隔一个段落）|$\Delta\alpha=100$ 弧度。向量在圆周上足足转了约 16 整圈。这实际上已经随机化/正交化了。|$\Delta\alpha=0.01$ 弧度（$\approx0.57^\circ$）。向量才刚刚开始它在圆周上的慢慢旋转。|
-|$+10{,}000$（深层长上下文）|完全平均化为随机的正交分布。|$\Delta\alpha=1.0$ 弧度（$\approx57^\circ$）。缓慢旋转的维度终于迎来了它的第一次重大旋转跨越。|
+| $0$ （自注意力）| $\Delta\alpha=0$ 。无旋转（ $R$ 为单位矩阵）。点积达到绝对最大值。| $\Delta\alpha=0$ 。无旋转。点积达到绝对最大值。|
+| $+1$ （紧邻的邻居）| $\Delta\alpha=1.0$ 弧度（ $\approx57^\circ$ ）。向量在圆周上跨出了一大步，注意力大幅下降。| $\Delta\alpha=0.0001$ 弧度（ $\approx0.005^\circ$ ）。向量几乎没有移动，注意力保持完好。|
+| $+100$ （相隔一个段落）| $\Delta\alpha=100$ 弧度。向量在圆周上足足转了约 16 整圈。这实际上已经随机化/正交化了。| $\Delta\alpha=0.01$ 弧度（ $\approx0.57^\circ$ ）。向量才刚刚开始它在圆周上的慢慢旋转。|
+| $+10{,}000$ （深层长上下文）|完全平均化为随机的正交分布。| $\Delta\alpha=1.0$ 弧度（ $\approx57^\circ$ ）。缓慢旋转的维度终于迎来了它的第一次重大旋转跨越。|
 
 <details>
 <summary><strong>为什么 RoPE 在文本输入中占据统治地位？</strong></summary>
@@ -1486,15 +1481,15 @@ $$
 
 Qwen2.5-VL 会构造 MRoPE，这是 Qwen2.5-VL 的核心机制之一。
 
-MRoPE 不再给视觉 Token 一个位置信息 $p$，而是给它三个坐标：
+MRoPE 不再给视觉 Token 一个位置信息 $p$ ，而是给它三个坐标：
 
 $$
 (t,h,w)
 $$
 
-- $t$：时间坐标；
-- $h$：高度坐标；
-- $w$：宽度坐标。
+- $t$ ：时间坐标；
+- $h$ ：高度坐标；
+- $w$ ：宽度坐标。
 
 然后把 Attention Head 的特征维度划分成若干部分：
 
@@ -1560,10 +1555,10 @@ $$
 
 因此：
 
-- 左右相邻的 Token，$\Delta w=1$；
-- 上下相邻的 Token，$\Delta h=1$；
-- 同一行的 Token，$\Delta h=0$；
-- 同一列的 Token，$\Delta w=0$。
+- 左右相邻的 Token， $\Delta w=1$ ；
+- 上下相邻的 Token， $\Delta h=1$ ；
+- 同一行的 Token， $\Delta h=0$ ；
+- 同一列的 Token， $\Delta w=0$ 。
 
 这对文档、表格、图表、目标定位等任务尤其重要。
 
@@ -1714,7 +1709,7 @@ TMRoPE（Time-aligned MRoPE）相对于 MRoPE 的主要改进是：
 
 也就是说，变化主要发生在 Position ID 如何分配，而不是 Q/K 的旋转公式本身。
 
-对于三维坐标 $(t,h,w)$，在 Qwen2.5-Omni 中：
+对于三维坐标 $(t,h,w)$ ，在 Qwen2.5-Omni 中：
 
 $$
 1\ \mathrm{temporal\ ID}\approx40\ \mathrm{ms},\qquad t=\frac{\mathrm{timestamp}}{40\ \mathrm{ms}}
