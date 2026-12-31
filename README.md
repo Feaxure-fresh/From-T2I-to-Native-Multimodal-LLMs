@@ -305,9 +305,9 @@ $$
 <details>
 <summary><strong>预测均值和噪声的关系</strong></summary>
 
-$$
+```math
 \mu_\theta(x_t,t)=\frac1{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t)\right)
-$$
+```
 
 这个公式揭示了 $\mu_\theta(x_t,t)$ 与 $\epsilon$ 之间的绝对相关性：
 
@@ -580,19 +580,19 @@ $$
 普通的层归一化（LayerNorm）对每个 Token 的隐藏特征进行归一化：
 
 $$
-\operatorname{LN}(x)=\frac{x-\mu(x)}{\sqrt{\sigma^2(x)+\epsilon}}
+\mathrm{LN}(x)=\frac{x-\mu(x)}{\sqrt{\sigma^2(x)+\epsilon}}
 $$
 
 它通常应用学习到的、固定的缩放（Scale）和位移（Shift）参数：
 
 $$
-y=\gamma\odot\operatorname{LN}(x)+\beta
+y=\gamma\odot\mathrm{LN}(x)+\beta
 $$
 
-在这里，$\gamma$ 和 $\beta$ 对每个样本都是相同的。自适应层归一化（Adaptive LayerNorm，简称 adaLN）则让缩放和位移参数依赖于一个条件向量（Conditioning Vector）$c$：
+在这里， $\gamma$ 和 $\beta$ 对每个样本都是相同的。自适应层归一化（Adaptive LayerNorm，简称 adaLN）则让缩放和位移参数依赖于一个条件向量（Conditioning Vector）$c$：
 
 $$
-\operatorname{adaLN}(x,c)=(1+\gamma(c))\odot\operatorname{LN}(x)+\beta(c)
+\mathrm{adaLN}(x,c)=(1+\gamma(c))\odot\mathrm{LN}(x)+\beta(c)
 $$
 
 #### DiT block
@@ -614,11 +614,11 @@ $$
 其中，门控参数（Gate）$\alpha$ 用于控制注意力（Attention）分支或 MLP 分支对残差流（Residual Stream）的影响强度。模块结构如下：
 
 $$
-h'=h+\alpha_{\mathrm{attn}}\cdot\mathrm{Attention}(\operatorname{adaLN}(h,c))
+h'=h+\alpha_{\mathrm{attn}}\cdot\mathrm{Attention}(\mathrm{adaLN}(h,c))
 $$
 
 $$
-h_{\mathrm{out}}=h'+\alpha_{\mathrm{mlp}}\cdot\mathrm{MLP}(\operatorname{adaLN}(h',c))
+h_{\mathrm{out}}=h'+\alpha_{\mathrm{mlp}}\cdot\mathrm{MLP}(\mathrm{adaLN}(h',c))
 $$
 
 论文对标准 Transformer 模块的变体进行了实验，这些变体通过自适应层归一化、交叉注意力（Cross-Attention）以及额外的输入 Token 来引入条件控制。实验表明，自适应层归一化-零初始化的效果最好：
@@ -634,15 +634,15 @@ $$
 
 1. 经过调制后，adaLN 生成的参数形状为
 
-$$
-\gamma(c),\beta(c)\in\mathbb R^{B\times D}
-$$
+```math
+\gamma(c),\beta(c)\in\mathbb{R}^{B\times D}
+```
 
 所以，不同的样本 $b$、不同的特征 $c$ 有不同的调制方式，一个样本内的所有 image token $n$ 都接收相同的缩放和偏移向量。Transformer 的特征维度通常代表特定的概念，例如纹理、边缘、形状或语义属性。条件向量可以通过放大、抑制或偏移这些特征通道来发挥作用：
 
-$$
+```math
 \begin{aligned}\gamma_d(c)>0&\implies\text{strengthen feature channel }d\\\gamma_d(c)<0&\implies\text{suppress feature channel }d\end{aligned}
-$$
+```
 
 例如，面对“狗”这一类别条件时，adaLN 可以强调对动物结构和毛发有用的特征通道。
 
@@ -1622,7 +1622,9 @@ Thinker 会使用不同模态的编码特征替换相应的特殊占位符：
 
 ### 模型架构
 
-![模型架构 · 图 24](assets/fig-153.png)
+[![模型架构 · 图 24](assets/qwen-omni.png)](assets/qwen-omni.png)
+
+[查看高清原图](assets/qwen-omni.png?raw=true)
 
 #### Vision Encoder
 
@@ -2040,7 +2042,9 @@ CODEC_EOS
 
 #### Token2Wav
 
-![Token2Wav · 图 27](assets/fig-189.png)
+[![Token2Wav · 图 27](assets/qwen-omni.png)](assets/qwen-omni.png)
+
+[查看高清原图](assets/qwen-omni.png?raw=true)
 
 ```text
 滑动窗口 DiT
